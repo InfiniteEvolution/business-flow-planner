@@ -39,6 +39,7 @@ export function computeModel(state) {
     const ebitda = totalGP - totalOpex;
     const ebitdaMargin = totalRev > 0 ? (ebitda / totalRev) * 100 : 0;
     const overheadPct = totalGP > 0 ? (supportExp / totalGP) * 100 : 0;
+    const breakEvenRevenue = grossMarginPct > 0 ? totalOpex / (grossMarginPct / 100) : null;
 
     // 6-Month Cash Projection (Baseline vs. With Plan: ramp-up + severance)
     const months = [];
@@ -83,7 +84,7 @@ export function computeModel(state) {
       staffRev, extraRev, totalRev,
       staffGP, extraGP, totalGP, grossMarginPct,
       staffExp, supportExp, compExp, totalOpex,
-      ebitda, ebitdaMargin, overheadPct,
+      ebitda, ebitdaMargin, overheadPct, breakEvenRevenue,
       months, minPlanCash, steadyStateEbitda, exitMonthlySavings, runwayMonths
     };
   }

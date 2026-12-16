@@ -63,6 +63,12 @@ export function renderKPIs(t) {
     const runwayText = t.runwayMonths === Infinity
       ? `Cash-positive · ${fmtCompact(state.cashOnHand, false)} cash`
       : `${t.runwayMonths.toFixed(1)} mo runway (${fmtCompact(state.cashOnHand, false)})`;
+    const breakEvenGap = t.breakEvenRevenue === null ? null : t.totalRev - t.breakEvenRevenue;
+    const breakEvenText = breakEvenGap === null
+      ? 'No positive gross margin to estimate break-even.'
+      : Math.abs(breakEvenGap) < 0.5
+        ? 'At break-even revenue.'
+        : `${breakEvenGap > 0 ? 'Above' : 'Below'} break-even by ${fmt(Math.abs(breakEvenGap))}`;
     document.getElementById('kpiGrid').innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label"><span>Gross Profit</span><span class="badge badge-green">${t.grossMarginPct.toFixed(0)}% Margin</span></div>
@@ -78,6 +84,11 @@ export function renderKPIs(t) {
         <div class="kpi-label"><span>Operating Profit (EBITDA)</span><span class="badge ${t.ebitda >= 0 ? 'badge-green' : 'badge-red'}">${t.ebitdaMargin.toFixed(1)}%</span></div>
         <div class="kpi-val ${t.ebitda >= 0 ? 'text-green' : 'text-red'}">${fmt(t.ebitda)}</div>
         <div class="kpi-sub">${runwayText} · Post-ramp: <strong class="text-blue">${fmtCompact(t.steadyStateEbitda)}</strong></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Break-even Revenue</span><span class="badge badge-blue">Current margin</span></div>
+        <div class="kpi-val text-blue">${t.breakEvenRevenue === null ? '—' : fmt(t.breakEvenRevenue)}</div>
+        <div class="kpi-sub">${breakEvenText}</div>
       </div>
     `;
   }
@@ -180,7 +191,9 @@ export function renderCashAndMargins(t) {
 
     document.getElementById('cashProjectionChart').innerHTML = `
       <div style="overflow-x:auto;">
-        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:500px;display:block;">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-labelledby="cashChartTitle cashChartDescription" style="min-width:500px;display:block;">
+          <title id="cashChartTitle">Six-month cash balance forecast</title>
+          <desc id="cashChartDescription">Baseline cash and the planned cash balance with hiring ramps and exit costs. Planned month six cash is ${fmt(m6.planCash, false)}.</desc>
           <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--hairline)" />
           <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--hairline)" />
           <text x="0" y="${padT + 4}" font-size="10.5" fill="var(--muted)">${fmtCompact(maxV, false)}</text>

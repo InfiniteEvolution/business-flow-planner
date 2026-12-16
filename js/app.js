@@ -1,5 +1,6 @@
 import { state, initializeStore, restoreState, saveState, resetState } from "./store.js";
 import { CURRENCY_META, CURRENCY_ORDER, closeEmpModal, closeStreamModal, displayName, fromDisplay, openEmpModal, openStreamModal, populateManagers, renderAll, renderTable, switchTab, toast, toDisplay } from "./view.js";
+import { buildCashForecastCsv } from "./forecast.js";
 
 function showStorageError(error) {
   const banner = document.getElementById("storageError");
@@ -22,6 +23,17 @@ function showImportError(error) {
   const banner = document.getElementById("storageError");
   banner.hidden = false;
   banner.textContent = `CSV import failed: ${error instanceof Error ? error.message : String(error)}`;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 function bindEvents() {
@@ -155,6 +167,11 @@ function bindEvents() {
   document.getElementById('btnAddInflow').addEventListener('click', () => openStreamModal('inflow'));
   document.getElementById('btnAddOutflow').addEventListener('click', () => openStreamModal('outflow'));
   document.getElementById('btnPrint').addEventListener('click', () => { closeMoreMenu(); window.print(); });
+  document.getElementById('btnExportForecast').addEventListener('click', () => {
+    const filename = `business-flow-cash-forecast-${new Date().toISOString().slice(0, 10)}.csv`;
+    downloadBlob(new Blob([buildCashForecastCsv(state)], { type: 'text/csv;charset=utf-8;' }), filename);
+    toast('Exported six-month cash forecast');
+  });
   document.getElementById('btnImportCsv').addEventListener('click', () => { closeMoreMenu(); document.getElementById('csvFileInput').click(); });
   document.getElementById('csvFileInput').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
@@ -276,9 +293,7 @@ function bindEvents() {
       lines.push([displayName(e), e.role, e.level, e.dept, e.roleType, e.status, Math.round(toDisplay(e.revenue)), e.margin, Math.round(toDisplay(e.expense)), e.rampMonths || 0, e.severanceMonths || 0].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
     });
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'business-flow.csv';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    downloadBlob(blob, 'business-flow.csv');
     toast('Exported CSV');
   });
 
@@ -291,14 +306,7 @@ function bindEvents() {
       state
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `business-flow-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, `business-flow-backup-${new Date().toISOString().slice(0, 10)}.json`);
     toast('Downloaded local backup');
   });
 
