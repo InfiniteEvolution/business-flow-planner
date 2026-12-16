@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,12 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-icon">BF</div>
+      <button type="button" class="brand-icon" id="btnTheme" title="Switch to Light Mode" aria-label="Switch Light or Dark Mode">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M7 9.5h11.5a6.5 6.5 0 0 1 0 13H15" stroke="var(--brand)" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M9.5 14v13" stroke="var(--brand-slate)" stroke-width="4.4" stroke-linecap="round"/>
+        </svg>
+      </button>
       <h1>Business Flow</h1>
     </div>
     <div class="actions">
@@ -19,14 +24,9 @@
         <button type="button" id="btnPeriodMonthly" class="active">Monthly</button>
         <button type="button" id="btnPeriodAnnual">Annual</button>
       </div>
-      <select id="currencySelect" aria-label="Currency">
-        <option value="USD">$ USD</option>
-        <option value="EUR">€ EUR</option>
-        <option value="GBP">£ GBP</option>
-        <option value="INR">₹ INR</option>
-        <option value="AED">AED</option>
-      </select>
-      <button class="btn" id="btnPrivacy" title="Hide personal names for boardroom screen sharing">Role Mode</button>
+      <button type="button" class="btn btn-currency" id="btnCurrency" title="Switch display currency" aria-label="Switch display currency">USD</button>
+      <span class="save-status" id="saveStatus" role="status" aria-live="polite">Saved locally</span>
+      <button class="btn btn-icon" id="btnPrivacy" title="Enable Role Mode (Hide Personal Names)" aria-label="Toggle Role Mode"></button>
       <button class="btn btn-primary" id="btnAddEmp">+ Add Role</button>
       <div class="menu-wrap">
         <button class="btn" id="btnMenu">More ▾</button>
@@ -34,16 +34,19 @@
           <button type="button" class="popover-item" id="btnImportCsv">Import CSV…</button>
           <button type="button" class="popover-item" id="btnExportCsv">Export CSV</button>
           <button type="button" class="popover-item" id="btnPrint">Print / Save PDF</button>
-          <button type="button" class="popover-item danger" id="btnReset">Reset Sample Data</button>
+          <button type="button" class="popover-item" id="btnExportBackup">Download JSON Backup</button>
+          <button type="button" class="popover-item" id="btnImportBackup">Restore JSON Backup</button>
+          <button type="button" class="popover-item danger" id="btnReset">Reset Demo Data</button>
         </div>
       </div>
-      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;">
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+      <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
     </div>
   </div>
 </header>
 
 <main class="container">
-  <div class="storage-notice">Demo figures are fictional. Your data stays in this browser and is not shared or uploaded. Avoid using shared devices for sensitive data.</div>
+  <div class="storage-notice">Fictional demo data · Currency rates are illustrative estimates, not live FX quotes · Your data stays in this browser only.</div>
   <div class="storage-error" id="storageError" role="alert" hidden></div>
   <!-- 3 Executive KPIs (Gross Profit, OPEX & Overhead, EBITDA & Cash Runway) -->
   <section class="kpi-grid" id="kpiGrid"></section>
@@ -98,7 +101,7 @@
       </div>
       <div class="treasury-bar">
         <label class="treasury-field">
-          <span>Cash on Hand</span>
+          <span>Cash on Hand (<span id="cashCurrencyCode">USD</span>)</span>
           <input type="number" id="cashOnHandInput" min="0" step="10000" style="width:130px;">
         </label>
         <div class="card-sub" id="runwaySummary"></div>

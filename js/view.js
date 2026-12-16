@@ -1,28 +1,26 @@
 import { state } from "./store.js";
 import { classify, computeModel, empGrossProfit } from "./model.js";
+import { CURRENCY_META, CURRENCY_ORDER, fromDisplay as convertFromDisplay, toDisplay as convertToDisplay } from "./currency.js";
 
-const CURRENCY_META = {
-  USD: { symbol: "$", locale: "en-US" },
-  EUR: { symbol: "€", locale: "en-US" },
-  GBP: { symbol: "£", locale: "en-US" },
-  INR: { symbol: "₹", locale: "en-IN" },
-  AED: { symbol: "AED ", locale: "en-US" }
-};
+export { CURRENCY_META, CURRENCY_ORDER };
 
 export function mult() { return state.period === 'annual' ? 12 : 1; }
+export function toDisplay(usdValue) { return convertToDisplay(usdValue, state.currency); }
+export function fromDisplay(displayValue) { return convertFromDisplay(displayValue, state.currency); }
 
 export function fmt(n, applyPeriod = true) {
-    const val = (Number(n) || 0) * (applyPeriod ? mult() : 1);
+    const val = toDisplay(n) * (applyPeriod ? mult() : 1);
     const meta = CURRENCY_META[state.currency] || CURRENCY_META.USD;
     const sign = val < 0 ? '-' : '';
     return sign + meta.symbol + Math.abs(Math.round(val)).toLocaleString(meta.locale);
   }
 
 export function fmtCompact(n, applyPeriod = true) {
-    const val = (Number(n) || 0) * (applyPeriod ? mult() : 1);
+    const val = toDisplay(n) * (applyPeriod ? mult() : 1);
     const meta = CURRENCY_META[state.currency] || CURRENCY_META.USD;
     const sign = val < 0 ? '-' : '';
     const abs = Math.abs(val);
+    if (abs >= 1000000000) return sign + meta.symbol + (abs / 1000000000).toFixed(1) + 'B';
     if (abs >= 1000000) return sign + meta.symbol + (abs / 1000000).toFixed(1) + 'M';
     if (abs >= 1000) return sign + meta.symbol + Math.round(abs / 1000) + 'k';
     return sign + meta.symbol + Math.round(abs);
@@ -155,7 +153,8 @@ export function renderOrgTree() {
   }
 
 export function renderCashAndMargins(t) {
-    document.getElementById('cashOnHandInput').value = state.cashOnHand;
+    document.getElementById('cashOnHandInput').value = Math.round(toDisplay(state.cashOnHand));
+    document.getElementById('cashCurrencyCode').textContent = state.currency;
     const m6 = t.months[5];
     const diff6 = m6.planCash - m6.baseCash;
     document.getElementById('runwaySummary').innerHTML =
@@ -177,20 +176,20 @@ export function renderCashAndMargins(t) {
     document.getElementById('cashProjectionChart').innerHTML = `
       <div style="overflow-x:auto;">
         <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:500px;display:block;">
-          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(15,23,42,0.08)" />
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(15,23,42,0.12)" />
-          <text x="0" y="${padT + 4}" font-size="10.5" fill="#6e6e73">${fmtCompact(maxV, false)}</text>
-          <text x="0" y="${H - padB}" font-size="10.5" fill="#6e6e73">${fmtCompact(minV, false)}</text>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--hairline)" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--hairline)" />
+          <text x="0" y="${padT + 4}" font-size="10.5" fill="var(--muted)">${fmtCompact(maxV, false)}</text>
+          <text x="0" y="${H - padB}" font-size="10.5" fill="var(--muted)">${fmtCompact(minV, false)}</text>
           <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" points="${basePts}" />
-          <polyline fill="none" stroke="#007aff" stroke-width="3" points="${planPts}" />
+          <polyline fill="none" stroke="var(--blue)" stroke-width="3" points="${planPts}" />
           ${labels.map((lb, i) => {
             const pv = i === 0 ? state.cashOnHand : t.months[i - 1].planCash;
             return `
-              <circle cx="${xAt(i)}" cy="${yAt(pv)}" r="4" fill="#007aff" />
-              <text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6e6e73">${lb}</text>
+              <circle cx="${xAt(i)}" cy="${yAt(pv)}" r="4" fill="var(--blue)" />
+              <text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${lb}</text>
             `;
           }).join('')}
-          <text x="${W - padR}" y="${padT - 4}" text-anchor="end" font-size="10.5" font-weight="600" fill="#007aff">Blue: With Hires (Ramp) &amp; Exits (Severance) · Dashed: Baseline</text>
+          <text x="${W - padR}" y="${padT - 4}" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--blue)">Blue: With Hires (Ramp) &amp; Exits (Severance) · Dashed: Baseline</text>
         </svg>
       </div>
     `;
@@ -204,7 +203,7 @@ export function renderCashAndMargins(t) {
       ${state.extraInflows.map(i => `
         <div class="stream-row">
           <input type="text" value="${esc(i.name)}" data-stream-name="inflow" data-id="${i.id}">
-          <input type="number" min="0" step="500" value="${i.amount}" data-stream-amt="inflow" data-id="${i.id}" title="Monthly revenue">
+          <input type="number" min="0" step="500" value="${Math.round(toDisplay(i.amount))}" data-stream-amt="inflow" data-id="${i.id}" title="Monthly revenue (${state.currency})">
           <button class="btn btn-sm btn-red" data-del-stream="inflow" data-id="${i.id}">✕</button>
         </div>
       `).join('')}
@@ -219,7 +218,7 @@ export function renderCashAndMargins(t) {
       ${state.companyExpenses.map(i => `
         <div class="stream-row">
           <input type="text" value="${esc(i.name)}" data-stream-name="outflow" data-id="${i.id}">
-          <input type="number" min="0" step="500" value="${i.amount}" data-stream-amt="outflow" data-id="${i.id}">
+          <input type="number" min="0" step="500" value="${Math.round(toDisplay(i.amount))}" data-stream-amt="outflow" data-id="${i.id}" title="Monthly expense (${state.currency})">
           <button class="btn btn-sm btn-red" data-del-stream="outflow" data-id="${i.id}">✕</button>
         </div>
       `).join('')}
@@ -337,7 +336,7 @@ export function populateManagers(currentId, selectedId) {
     sel.value = selectedId || '';
   }
 
-  export function openEmpModal(emp, presetStatus) {
+export function openEmpModal(emp, presetStatus) {
     const isEdit = Boolean(emp);
     document.getElementById('modalTitle').textContent = isEdit ? 'Edit Role' : (presetStatus === 'hire' ? 'Plan New Hire' : 'Add Role');
     document.getElementById('fId').value = isEdit ? emp.id : '';
@@ -347,9 +346,11 @@ export function populateManagers(currentId, selectedId) {
     document.getElementById('fDept').value = isEdit ? emp.dept : 'Sales';
     document.getElementById('fRoleType').value = isEdit ? emp.roleType : 'revenue';
     document.getElementById('fStatus').value = isEdit ? emp.status : (presetStatus || 'active');
-    document.getElementById('fRevenue').value = isEdit ? emp.revenue : 0;
+    document.querySelector('label[for="fRevenue"]').textContent = `Monthly Attributed Revenue (${state.currency})`;
+    document.querySelector('label[for="fExpense"]').textContent = `Monthly Fully-Loaded Cost (${state.currency})`;
+    document.getElementById('fRevenue').value = isEdit ? Math.round(toDisplay(emp.revenue)) : 0;
     document.getElementById('fMargin').value = isEdit ? (emp.margin ?? 70) : 70;
-    document.getElementById('fExpense').value = isEdit ? emp.expense : 6500;
+    document.getElementById('fExpense').value = isEdit ? Math.round(toDisplay(emp.expense)) : Math.round(toDisplay(6500));
     document.getElementById('fRamp').value = isEdit ? (emp.rampMonths ?? 3) : 3;
     document.getElementById('fSeverance').value = isEdit ? (emp.severanceMonths ?? 2) : 2;
     document.getElementById('fNotes').value = isEdit ? (emp.notes || '') : '';
@@ -359,30 +360,51 @@ export function populateManagers(currentId, selectedId) {
     document.getElementById('empModal').classList.add('open');
   }
 
-  export function closeEmpModal() { document.getElementById('empModal').classList.remove('open'); }
-  export function openStreamModal(type) {
+export function closeEmpModal() { document.getElementById('empModal').classList.remove('open'); }
+export function openStreamModal(type) {
     document.getElementById('sType').value = type;
     document.getElementById('streamModalTitle').textContent = type === 'inflow' ? 'Add Revenue Channel' : 'Add Expense';
     document.getElementById('sMarginWrap').style.display = type === 'inflow' ? 'flex' : 'none';
+    document.querySelector('label[for="sAmount"]').textContent = `Monthly Amount (${state.currency})`;
     document.getElementById('sName').value = '';
-    document.getElementById('sAmount').value = 5000;
+    document.getElementById('sAmount').value = Math.round(toDisplay(5000));
     document.getElementById('sMargin').value = 75;
     document.getElementById('streamModal').classList.add('open');
   }
-  export function closeStreamModal() { document.getElementById('streamModal').classList.remove('open'); }
-  export function switchTab(name) {
+export function closeStreamModal() { document.getElementById('streamModal').classList.remove('open'); }
+export function switchTab(name) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
   }
 
 
+const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+export function applyTheme() {
+  const isDark = state.theme !== 'light';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const button = document.getElementById('btnTheme');
+  button.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+  button.setAttribute('aria-label', button.title);
+}
+
 export function renderAll() {
-    document.getElementById('currencySelect').value = state.currency;
+    applyTheme();
+    const currencyButton = document.getElementById('btnCurrency');
+    const currency = CURRENCY_META[state.currency] || CURRENCY_META.USD;
+    const nextCode = CURRENCY_ORDER[(CURRENCY_ORDER.indexOf(state.currency) + 1) % CURRENCY_ORDER.length];
+    const nextCurrency = CURRENCY_META[nextCode];
+    currencyButton.textContent = currency.label;
+    currencyButton.title = `Currency: ${currency.name} — click to switch to ${nextCurrency.label}`;
+    currencyButton.setAttribute('aria-label', `Current currency ${currency.name}. Click to switch to ${nextCurrency.name}`);
     document.getElementById('btnPeriodMonthly').classList.toggle('active', state.period === 'monthly');
     document.getElementById('btnPeriodAnnual').classList.toggle('active', state.period === 'annual');
     const privBtn = document.getElementById('btnPrivacy');
     privBtn.classList.toggle('active-toggle', state.privacyMode);
-    privBtn.textContent = state.privacyMode ? 'Role Mode: On' : 'Role Mode';
+    privBtn.innerHTML = state.privacyMode ? ICON_EYE_OFF : ICON_EYE;
+    privBtn.title = state.privacyMode ? 'Role Mode On — Click to Show Names' : 'Enable Role Mode (Hide Personal Names)';
+    privBtn.setAttribute('aria-label', privBtn.title);
     document.querySelectorAll('.period-label').forEach(el => el.textContent = state.period === 'annual' ? 'Annual' : 'Monthly');
 
     const t = computeModel(state);

@@ -1,6 +1,8 @@
 export const DEFAULT_STATE = {
-  currency: "USD",
+  currency: "AED",
+  currencyConverted: true,
   period: "monthly",
+  theme: "dark",
   privacyMode: false,
   cashOnHand: 120000,
   extraInflows: [

@@ -1,23 +1,75 @@
-import { state, initializeStore, saveState, resetState } from "./store.js";
-import { closeEmpModal, closeStreamModal, displayName, esc, fmt, openEmpModal, openStreamModal, populateManagers, renderAll, renderTable, switchTab, toast } from "./view.js";
+import { state, initializeStore, restoreState, saveState, resetState } from "./store.js";
+import { CURRENCY_META, CURRENCY_ORDER, closeEmpModal, closeStreamModal, displayName, fromDisplay, openEmpModal, openStreamModal, populateManagers, renderAll, renderTable, switchTab, toast, toDisplay } from "./view.js";
 
 function showStorageError(error) {
   const banner = document.getElementById("storageError");
   banner.hidden = false;
   banner.textContent = `Local database error: ${error instanceof Error ? error.message : String(error)}. Your data may not have been saved.`;
+  const status = document.getElementById("saveStatus");
+  status.dataset.state = "error";
+  status.textContent = "Save failed";
 }
 
 window.addEventListener("app-storage-error", event => showStorageError(event.detail));
+window.addEventListener("app-storage-pending", () => {
+  const status = document.getElementById("saveStatus");
+  status.dataset.state = "saving";
+  status.textContent = "Saving…";
+});
+window.addEventListener("app-storage-saved", () => {
+  document.getElementById("storageError").hidden = true;
+  const status = document.getElementById("saveStatus");
+  status.dataset.state = "saved";
+  status.textContent = "Saved locally";
+});
+
+function showRestoreError(error) {
+  const banner = document.getElementById("storageError");
+  banner.hidden = false;
+  banner.textContent = `Could not restore backup: ${error instanceof Error ? error.message : String(error)}`;
+  const status = document.getElementById("saveStatus");
+  status.dataset.state = "error";
+  status.textContent = "Restore failed";
+}
+
+function showImportError(error) {
+  const banner = document.getElementById("storageError");
+  banner.hidden = false;
+  banner.textContent = `CSV import failed: ${error instanceof Error ? error.message : String(error)}`;
+}
 
 function bindEvents() {
   // CSV Import Parser (Name, Role, Tier, Dept, Center, Status, Revenue, Margin%, Cost)
+  function parseCsvRow(line) {
+    const columns = [];
+    let value = "";
+    let quoted = false;
+    for (let index = 0; index < line.length; index += 1) {
+      const character = line[index];
+      if (character === '"' && quoted && line[index + 1] === '"') {
+        value += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = !quoted;
+      } else if (character === "," && !quoted) {
+        columns.push(value);
+        value = "";
+      } else {
+        value += character;
+      }
+    }
+    if (quoted) throw new Error("CSV row contains an unclosed quoted field.");
+    columns.push(value);
+    return columns;
+  }
+
   function parseCsv(text) {
     const lines = text.split(/\r?\n/).filter(l => l.trim());
     if (lines.length < 2) return 0;
     const imported = [];
     const ceoId = state.employees.find(x => x.level === 'ceo')?.id || '';
     for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+      const cols = parseCsvRow(lines[i]);
       if (!cols || cols.length < 2) continue;
       const clean = c => String(c || '').replace(/^"|"$/g, '').trim();
       const name = clean(cols[0]) || ('Role ' + i);
@@ -29,9 +81,10 @@ function bindEvents() {
       const roleType = centerRaw.includes('support') || centerRaw.includes('cost') ? 'support' : 'revenue';
       const statusRaw = clean(cols[5]).toLowerCase();
       const status = statusRaw.includes('hire') ? 'hire' : (statusRaw.includes('exit') || statusRaw.includes('layoff') ? 'exit' : 'active');
-      const revenue = Math.max(0, Number(clean(cols[6]).replace(/[^0-9.-]/g, '')) || 0);
-      const margin = Math.min(100, Math.max(0, Number(clean(cols[7]).replace(/[^0-9.-]/g, '')) || 70));
-      const expense = Math.max(0, Number(clean(cols[8]).replace(/[^0-9.-]/g, '')) || 0);
+      const revenue = Math.max(0, fromDisplay(Number(clean(cols[6]).replace(/[^0-9.-]/g, '')) || 0));
+      const parsedMargin = Number(clean(cols[7]).replace(/[^0-9.-]/g, ''));
+      const margin = Math.min(100, Math.max(0, Number.isFinite(parsedMargin) ? parsedMargin : 70));
+      const expense = Math.max(0, fromDisplay(Number(clean(cols[8]).replace(/[^0-9.-]/g, '')) || 0));
       imported.push({
         id: 'csv-' + Date.now() + '-' + i, name, role, level, managerId: level === 'ceo' ? '' : ceoId,
         dept, roleType, status, revenue, margin, expense, rampMonths: 3, severanceMonths: 2, notes: 'Imported via CSV'
@@ -50,11 +103,24 @@ function bindEvents() {
   document.getElementById('btnGoFunds').addEventListener('click', () => switchTab('funds'));
   document.getElementById('btnPeriodMonthly').addEventListener('click', () => { state.period = 'monthly'; saveState(); renderAll(); });
   document.getElementById('btnPeriodAnnual').addEventListener('click', () => { state.period = 'annual'; saveState(); renderAll(); });
-  document.getElementById('currencySelect').addEventListener('change', e => { state.currency = e.target.value; saveState(); renderAll(); });
+  document.getElementById('btnCurrency').addEventListener('click', () => {
+    const index = CURRENCY_ORDER.indexOf(state.currency);
+    state.currency = CURRENCY_ORDER[(index + 1) % CURRENCY_ORDER.length];
+    saveState();
+    renderAll();
+    const currency = CURRENCY_META[state.currency];
+    toast(`Display currency: ${currency.name} · illustrative rate`);
+  });
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    renderAll();
+    toast(state.theme === 'dark' ? 'Dark mode' : 'Light mode');
+  });
   document.getElementById('btnPrivacy').addEventListener('click', () => {
     state.privacyMode = !state.privacyMode;
     saveState();
-
+    renderAll();
     toast(state.privacyMode ? 'Role Mode on — personal names hidden' : 'Names visible');
   });
 
@@ -76,17 +142,23 @@ function bindEvents() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const count = parseCsv(String(reader.result || ''));
-      toast(count ? `Imported ${count} roles from CSV` : 'No valid rows found in CSV');
+      try {
+        const count = parseCsv(String(reader.result || ''));
+        toast(count ? `Imported ${count} roles from CSV` : 'No valid rows found in CSV');
+      } catch (error) {
+        showImportError(error);
+        console.error("Business Flow CSV import failed", error);
+      }
     };
+    reader.onerror = () => showImportError(reader.error || new Error("Could not read the selected file."));
     reader.readAsText(file);
     e.target.value = '';
   });
 
   document.getElementById('cashOnHandInput').addEventListener('change', e => {
-    state.cashOnHand = Math.max(0, Number(e.target.value) || 0);
+    state.cashOnHand = Math.max(0, fromDisplay(e.target.value));
     saveState();
-
+    renderAll();
   });
 
   document.getElementById('btnCloseModal').addEventListener('click', closeEmpModal);
@@ -110,9 +182,9 @@ function bindEvents() {
       dept: document.getElementById('fDept').value.trim(),
       roleType: document.getElementById('fRoleType').value,
       status: document.getElementById('fStatus').value,
-      revenue: Math.max(0, Number(document.getElementById('fRevenue').value) || 0),
+      revenue: Math.max(0, fromDisplay(document.getElementById('fRevenue').value)),
       margin: Math.min(100, Math.max(0, Number(document.getElementById('fMargin').value) || 0)),
-      expense: Math.max(0, Number(document.getElementById('fExpense').value) || 0),
+      expense: Math.max(0, fromDisplay(document.getElementById('fExpense').value)),
       rampMonths: Math.max(0, Number(document.getElementById('fRamp').value) || 0),
       severanceMonths: Math.max(0, Number(document.getElementById('fSeverance').value) || 0),
       notes: document.getElementById('fNotes').value.trim()
@@ -140,7 +212,7 @@ function bindEvents() {
     const item = {
       id: (type === 'inflow' ? 'in-' : 'ex-') + Date.now(),
       name: document.getElementById('sName').value.trim(),
-      amount: Math.max(0, Number(document.getElementById('sAmount').value) || 0),
+      amount: Math.max(0, fromDisplay(document.getElementById('sAmount').value)),
       margin: Math.min(100, Math.max(0, Number(document.getElementById('sMargin').value) || 75))
     };
     if (type === 'inflow') state.extraInflows.push(item); else state.companyExpenses.push(item);
@@ -171,7 +243,7 @@ function bindEvents() {
       const item = list.find(x => x.id === t.dataset.id);
       if (item) {
         if (t.dataset.streamName) item.name = t.value.trim();
-        else item.amount = Math.max(0, Number(t.value) || 0);
+        else item.amount = Math.max(0, fromDisplay(t.value));
         saveState(); renderAll();
       }
     }
@@ -179,10 +251,10 @@ function bindEvents() {
 
   document.getElementById('btnExportCsv').addEventListener('click', () => {
     moreMenu.classList.remove('open');
-    const header = ['Name', 'Role', 'Tier', 'Dept', 'Center', 'Status', 'Monthly Revenue', 'Gross Margin %', 'Monthly Cost', 'Ramp Months', 'Severance Months'];
+    const header = ['Name', 'Role', 'Tier', 'Dept', 'Center', 'Status', `Monthly Revenue (${state.currency})`, 'Gross Margin %', `Monthly Cost (${state.currency})`, 'Ramp Months', 'Severance Months'];
     const lines = [header.join(',')];
     state.employees.forEach(e => {
-      lines.push([displayName(e), e.role, e.level, e.dept, e.roleType, e.status, e.revenue, e.margin, e.expense, e.rampMonths || 0, e.severanceMonths || 0].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+      lines.push([displayName(e), e.role, e.level, e.dept, e.roleType, e.status, Math.round(toDisplay(e.revenue)), e.margin, Math.round(toDisplay(e.expense)), e.rampMonths || 0, e.severanceMonths || 0].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
     });
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -191,9 +263,60 @@ function bindEvents() {
     toast('Exported CSV');
   });
 
+  document.getElementById('btnExportBackup').addEventListener('click', () => {
+    moreMenu.classList.remove('open');
+    const backup = {
+      format: "business-flow-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `business-flow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast('Downloaded local backup');
+  });
+
+  document.getElementById('btnImportBackup').addEventListener('click', () => {
+    moreMenu.classList.remove('open');
+    document.getElementById('backupFileInput').click();
+  });
+  document.getElementById('backupFileInput').addEventListener('change', async event => {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!window.confirm("Restoring this backup replaces the current local plan. Continue?")) {
+      input.value = "";
+      return;
+    }
+    try {
+      const backup = JSON.parse(await file.text());
+      if (backup.format !== "business-flow-backup" || backup.version !== 1) {
+        throw new Error("Unsupported backup file.");
+      }
+      await restoreState(backup.state);
+      renderAll();
+      toast("Backup restored");
+    } catch (error) {
+      showRestoreError(error);
+      console.error("Business Flow backup restore failed", error);
+    } finally {
+      input.value = "";
+    }
+  });
+
   document.getElementById('btnReset').addEventListener('click', () => {
     moreMenu.classList.remove('open');
-    resetState().then(() => { renderAll(); toast('Reset demo data'); });
+    if (!window.confirm("Reset all local data to the fictional demo?")) return;
+    resetState()
+      .then(() => { renderAll(); toast('Reset demo data'); })
+      .catch(showStorageError);
   });
 }
 
