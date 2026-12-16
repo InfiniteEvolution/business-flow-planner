@@ -111,18 +111,25 @@ function bindEvents() {
   });
 
   const moreMenu = document.getElementById('moreMenu');
-  document.getElementById('btnMenu').addEventListener('click', e => {
+  const menuButton = document.getElementById('btnMenu');
+  function closeMoreMenu() {
+    moreMenu.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  }
+  menuButton.addEventListener('click', e => {
     e.stopPropagation();
-    moreMenu.classList.toggle('open');
+    const isOpen = !moreMenu.classList.contains('open');
+    moreMenu.classList.toggle('open', isOpen);
+    menuButton.setAttribute('aria-expanded', String(isOpen));
   });
-  document.addEventListener('click', () => moreMenu.classList.remove('open'));
+  document.addEventListener('click', closeMoreMenu);
 
   document.getElementById('btnAddEmp').addEventListener('click', () => openEmpModal(null, 'active'));
   document.getElementById('btnAddHire').addEventListener('click', () => openEmpModal(null, 'hire'));
   document.getElementById('btnAddInflow').addEventListener('click', () => openStreamModal('inflow'));
   document.getElementById('btnAddOutflow').addEventListener('click', () => openStreamModal('outflow'));
-  document.getElementById('btnPrint').addEventListener('click', () => { moreMenu.classList.remove('open'); window.print(); });
-  document.getElementById('btnImportCsv').addEventListener('click', () => { moreMenu.classList.remove('open'); document.getElementById('csvFileInput').click(); });
+  document.getElementById('btnPrint').addEventListener('click', () => { closeMoreMenu(); window.print(); });
+  document.getElementById('btnImportCsv').addEventListener('click', () => { closeMoreMenu(); document.getElementById('csvFileInput').click(); });
   document.getElementById('csvFileInput').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -236,7 +243,7 @@ function bindEvents() {
   });
 
   document.getElementById('btnExportCsv').addEventListener('click', () => {
-    moreMenu.classList.remove('open');
+    closeMoreMenu();
     const header = ['Name', 'Role', 'Tier', 'Dept', 'Center', 'Status', `Monthly Revenue (${state.currency})`, 'Gross Margin %', `Monthly Cost (${state.currency})`, 'Ramp Months', 'Severance Months'];
     const lines = [header.join(',')];
     state.employees.forEach(e => {
@@ -250,7 +257,7 @@ function bindEvents() {
   });
 
   document.getElementById('btnExportBackup').addEventListener('click', () => {
-    moreMenu.classList.remove('open');
+    closeMoreMenu();
     const backup = {
       format: "business-flow-backup",
       version: 1,
@@ -270,7 +277,7 @@ function bindEvents() {
   });
 
   document.getElementById('btnImportBackup').addEventListener('click', () => {
-    moreMenu.classList.remove('open');
+    closeMoreMenu();
     document.getElementById('backupFileInput').click();
   });
   document.getElementById('backupFileInput').addEventListener('change', async event => {
@@ -298,7 +305,7 @@ function bindEvents() {
   });
 
   document.getElementById('btnReset').addEventListener('click', () => {
-    moreMenu.classList.remove('open');
+    closeMoreMenu();
     if (!window.confirm("Reset all local data to the fictional demo?")) return;
     resetState()
       .then(() => { renderAll(); toast('Reset demo data'); })
