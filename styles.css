@@ -698,7 +698,7 @@
     .emp-node { width: 100%; }
   }
   @media (max-width: 600px) {
-    .topbar { padding: 8px 12px; }
+    .topbar { padding: 6px 12px; }
     .topbar-inner { gap: 8px; flex-wrap: nowrap; }
     .brand { gap: 6px; }
     .brand h1 { font-size: 14px; }
@@ -710,9 +710,9 @@
     .btn-add-role {
       display: inline-grid;
       place-items: center;
-      flex: 0 0 40px;
-      width: 40px;
-      height: 40px;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
       padding: 0 !important;
     }
     .btn-add-role .add-role-label { display: none; }
@@ -731,10 +731,8 @@
     .modal { padding: 16px; border-radius: 20px; }
     .toast { left: 16px; right: 16px; bottom: 14px; text-align: center; }
   }
-  @media (max-width: 400px) {
-    .topbar-inner { flex-wrap: wrap; }
-    .brand { flex: 0 0 100%; }
-    .actions { width: 100%; justify-content: space-between; }
+  @media (max-width: 430px) {
+    .menu-wrap { display: none; }
   }
   @media print {
     body { background: #fff !important; }
