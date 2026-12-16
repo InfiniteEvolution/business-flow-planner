@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Flow — Executive P&amp;L &amp; Org Planner</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">BF</div>
+      <h1>Business Flow</h1>
+    </div>
+    <div class="actions">
+      <div class="segmented" role="group" aria-label="Period">
+        <button type="button" id="btnPeriodMonthly" class="active">Monthly</button>
+        <button type="button" id="btnPeriodAnnual">Annual</button>
+      </div>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+        <option value="GBP">£ GBP</option>
+        <option value="INR">₹ INR</option>
+        <option value="AED">AED</option>
+      </select>
+      <button class="btn" id="btnPrivacy" title="Hide personal names for boardroom screen sharing">Role Mode</button>
+      <button class="btn btn-primary" id="btnAddEmp">+ Add Role</button>
+      <div class="menu-wrap">
+        <button class="btn" id="btnMenu">More ▾</button>
+        <div class="popover-menu" id="moreMenu">
+          <button type="button" class="popover-item" id="btnImportCsv">Import CSV…</button>
+          <button type="button" class="popover-item" id="btnExportCsv">Export CSV</button>
+          <button type="button" class="popover-item" id="btnPrint">Print / Save PDF</button>
+          <button type="button" class="popover-item danger" id="btnReset">Reset Sample Data</button>
+        </div>
+      </div>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;">
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="storage-notice">Demo figures are fictional. Your data stays in this browser and is not shared or uploaded. Avoid using shared devices for sensitive data.</div>
+  <div class="storage-error" id="storageError" role="alert" hidden></div>
+  <!-- 3 Executive KPIs (Gross Profit, OPEX & Overhead, EBITDA & Cash Runway) -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- 3 Centered Pill Tabs -->
+  <div class="tabs-wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="architecture">Flow &amp; Org</button>
+      <button class="tab-btn" data-tab="funds">Cash &amp; Margins</button>
+      <button class="tab-btn" data-tab="decisions">Scenarios &amp; Team</button>
+    </nav>
+  </div>
+
+  <!-- TAB 1: FLOW & ORG -->
+  <section class="panel active" id="tab-architecture">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Gross Profit &amp; Cash Flow (<span class="period-label">Monthly</span>)</div>
+        <button class="btn btn-sm" id="btnGoFunds">Edit Streams &amp; Cash</button>
+      </div>
+      <div class="flow-strip" id="moneyFlowStrip"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">CEO to Ground Staff Architecture</div>
+          <div class="card-sub">Pod-level Gross Profit rollups · Click any seat to edit margin, cost, ramp, or scenario</div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:#34c759"></span>Above Target</span>
+          <span class="legend-item"><span class="dot" style="background:#ff9500"></span>Below Target</span>
+          <span class="legend-item"><span class="dot" style="background:#ff3b30"></span>Review / Exit</span>
+          <span class="legend-item"><span class="dot" style="background:#aeaeb2"></span>Cost Center</span>
+          <span class="legend-item"><span class="dot" style="background:#007aff"></span>Planned Hire</span>
+        </div>
+      </div>
+      <div class="org-scroll">
+        <div class="tree-root" id="orgTree"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CASH & MARGINS -->
+  <section class="panel" id="tab-funds">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">6-Month Cash Runway &amp; Ramp Impact</div>
+          <div class="card-sub">Models hire ramp-up curves and exit notice/severance cash dips against your Treasury balance</div>
+        </div>
+      </div>
+      <div class="treasury-bar">
+        <label class="treasury-field">
+          <span>Cash on Hand</span>
+          <input type="number" id="cashOnHandInput" min="0" step="10000" style="width:130px;">
+        </label>
+        <div class="card-sub" id="runwaySummary"></div>
+      </div>
+      <div id="cashProjectionChart"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title text-green">Revenue Channels (Funds In)</div>
+          <button class="btn btn-sm btn-green" id="btnAddInflow">+ Channel</button>
+        </div>
+        <div id="inflowList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title text-red">Operating Expenses (Funds Out)</div>
+          <button class="btn btn-sm btn-red" id="btnAddOutflow">+ Expense</button>
+        </div>
+        <div id="outflowList"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title text-green">Strong Gross Profit Contributors</div>
+          <span class="badge badge-green" id="profitCountBadge">0</span>
+        </div>
+        <div id="profitMakersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title text-amber">Below Target &amp; Support Overhead</div>
+          <span class="badge badge-slate" id="overheadBadge">Overhead: 0%</span>
+        </div>
+        <div id="lowMakersList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SCENARIOS & TEAM -->
+  <section class="panel" id="tab-decisions">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title text-blue">Planned New Hires (Requisitions)</div>
+            <div class="card-sub">Includes ramp-up period before full Gross Profit</div>
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnAddHire">+ Plan Hire</button>
+        </div>
+        <div id="hireList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title text-red">Role Reduction / Exit Scenarios</div>
+            <div class="card-sub">Includes notice &amp; severance cash cost before run-rate savings</div>
+          </div>
+          <span class="badge badge-red" id="layoffImpactBadge">Saves: 0</span>
+        </div>
+        <div id="layoffList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Workforce Ledger (<span class="period-label">Monthly</span>)</div>
+        <div class="filter-bar">
+          <input type="text" id="searchInput" placeholder="Search role or dept..." style="width:170px;">
+          <select id="statusFilter">
+            <option value="all">All Roles</option>
+            <option value="profit">Above Target</option>
+            <option value="low">Below Target</option>
+            <option value="hire">Planned Hires</option>
+            <option value="exit">Exit Scenarios</option>
+            <option value="support">Cost Centers</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Role / Person</th>
+              <th>Pod · Reports To</th>
+              <th class="num">Revenue</th>
+              <th class="num">Gross Profit</th>
+              <th class="num">Loaded Cost</th>
+              <th class="num">Net</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Employee Modal -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle" style="font-size:15.5px;font-weight:700;">Edit Role</h2>
+      <button class="btn btn-sm" id="btnCloseModal">✕</button>
+    </div>
+    <form id="empForm">
+      <input type="hidden" id="fId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fName">Name (hidden in Role Mode)</label>
+          <input type="text" id="fName" required>
+        </div>
+        <div class="form-group">
+          <label for="fRole">Role / Seat Title</label>
+          <input type="text" id="fRole" required>
+        </div>
+        <div class="form-group">
+          <label for="fLevel">Org Tier</label>
+          <select id="fLevel">
+            <option value="ceo">CEO</option>
+            <option value="head">Department Head</option>
+            <option value="ground">Ground Staff</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fManager">Reports To</label>
+          <select id="fManager"></select>
+        </div>
+        <div class="form-group">
+          <label for="fDept">Department / Pod</label>
+          <input type="text" id="fDept" required>
+        </div>
+        <div class="form-group">
+          <label for="fRoleType">Center Type</label>
+          <select id="fRoleType">
+            <option value="revenue">Profit Center</option>
+            <option value="support">Cost Center (Support)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fRevenue">Monthly Attributed Revenue</label>
+          <input type="number" id="fRevenue" min="0" step="500" required value="0">
+        </div>
+        <div class="form-group">
+          <label for="fMargin">Gross Margin % (e.g. 65)</label>
+          <input type="number" id="fMargin" min="0" max="100" step="1" required value="70">
+        </div>
+        <div class="form-group">
+          <label for="fExpense">Monthly Fully-Loaded Cost</label>
+          <input type="number" id="fExpense" min="0" step="500" required value="0">
+        </div>
+        <div class="form-group">
+          <label for="fStatus">Scenario Status</label>
+          <select id="fStatus">
+            <option value="active">Active FTE</option>
+            <option value="hire">Planned New Hire</option>
+            <option value="exit">Exit Scenario</option>
+          </select>
+        </div>
+        <div class="form-group" id="rampGroup">
+          <label for="fRamp">Hire Ramp-Up (Months)</label>
+          <input type="number" id="fRamp" min="0" max="12" step="1" value="3">
+        </div>
+        <div class="form-group" id="sevGroup">
+          <label for="fSeverance">Notice / Severance (Months)</label>
+          <input type="number" id="fSeverance" min="0" max="12" step="1" value="2">
+        </div>
+        <div class="form-group full">
+          <label for="fNotes">Executive Note</label>
+          <textarea id="fNotes" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-red" id="btnDeleteEmp" style="display:none;">Delete</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn" id="btnCancelModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Stream Modal -->
+<div class="modal-backdrop" id="streamModal">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:380px;">
+    <div class="modal-header">
+      <h2 id="streamModalTitle" style="font-size:15.5px;font-weight:700;">Add Line Item</h2>
+      <button class="btn btn-sm" id="btnCloseStreamModal">✕</button>
+    </div>
+    <form id="streamForm">
+      <input type="hidden" id="sType">
+      <div class="form-group">
+        <label for="sName">Category Name</label>
+        <input type="text" id="sName" required>
+      </div>
+      <div class="form-group">
+        <label for="sAmount">Monthly Amount</label>
+        <input type="number" id="sAmount" min="0" step="500" required value="0">
+      </div>
+      <div class="form-group" id="sMarginWrap">
+        <label for="sMargin">Gross Margin %</label>
+        <input type="number" id="sMargin" min="0" max="100" step="1" value="75">
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn" id="btnCancelStream">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
