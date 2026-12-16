@@ -25,9 +25,12 @@
         <button type="button" id="btnPeriodAnnual">Annual</button>
       </div>
       <button type="button" class="btn btn-currency" id="btnCurrency" title="Switch display currency" aria-label="Switch display currency">USD</button>
-      <span class="save-status" id="saveStatus" role="status" aria-live="polite">Saved locally</span>
-      <button class="btn btn-icon" id="btnPrivacy" title="Enable Role Mode (Hide Personal Names)" aria-label="Toggle Role Mode"></button>
-      <button class="btn btn-primary" id="btnAddEmp">+ Add Role</button>
+      <button class="btn btn-primary btn-add-role" id="btnAddEmp" aria-label="Add role" title="Add role">
+        <svg class="add-role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span class="add-role-label">Add Role</span>
+      </button>
       <div class="menu-wrap">
         <button class="btn" id="btnMenu">More ▾</button>
         <div class="popover-menu" id="moreMenu">
@@ -76,12 +79,15 @@
           <div class="card-title">CEO to Ground Staff Architecture</div>
           <div class="card-sub">Pod-level Gross Profit rollups · Click any seat to edit margin, cost, ramp, or scenario</div>
         </div>
-        <div class="legend">
-          <span class="legend-item"><span class="dot" style="background:#34c759"></span>Above Target</span>
-          <span class="legend-item"><span class="dot" style="background:#ff9500"></span>Below Target</span>
-          <span class="legend-item"><span class="dot" style="background:#ff3b30"></span>Review / Exit</span>
-          <span class="legend-item"><span class="dot" style="background:#aeaeb2"></span>Cost Center</span>
-          <span class="legend-item"><span class="dot" style="background:#007aff"></span>Planned Hire</span>
+        <div class="card-header-trailing">
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#34c759"></span>Above Target</span>
+            <span class="legend-item"><span class="dot" style="background:#ff9500"></span>Below Target</span>
+            <span class="legend-item"><span class="dot" style="background:#ff3b30"></span>Review / Exit</span>
+            <span class="legend-item"><span class="dot" style="background:#aeaeb2"></span>Cost Center</span>
+            <span class="legend-item"><span class="dot" style="background:#007aff"></span>Planned Hire</span>
+          </div>
+          <button type="button" class="btn btn-icon" id="btnPrivacy" title="Enable Role Mode (Hide Personal Names)" aria-label="Toggle Role Mode"></button>
         </div>
       </div>
       <div class="org-scroll">

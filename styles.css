@@ -186,6 +186,7 @@
     box-shadow: 0 3px 12px rgba(223, 23, 65, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
   .btn-primary:hover { filter: brightness(1.06); }
+  .add-role-icon { display: none; width: 18px; height: 18px; }
   .btn-green { background: #248a3d; color: #fff; border-color: transparent; }
   .btn-green:hover { background: #1e7332; }
   .btn-red { background: var(--red-bg); color: var(--red); border-color: transparent; }
@@ -377,6 +378,7 @@
   }
   .card-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
   .card-sub { font-size: 12px; color: var(--muted); }
+  .card-header-trailing { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-left: auto; }
 
   /* Badges */
   .badge {
@@ -698,6 +700,16 @@
     .topbar-inner { gap: 8px; }
     .actions { width: 100%; gap: 6px; }
     .actions .btn, .actions select { font-size: 12px; padding: 6px 10px; }
+    .btn-add-role {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      padding: 0 !important;
+    }
+    .btn-add-role .add-role-label { display: none; }
+    .btn-add-role .add-role-icon { display: block; }
     .container { padding: 14px 12px 44px; }
     .kpi-card { padding: 14px 15px; border-radius: 16px; }
     .kpi-val { font-size: 22px; }
@@ -734,11 +746,4 @@
     background: var(--red-bg);
     color: var(--red);
   }
-  .save-status {
-    color: var(--muted);
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  .save-status[data-state="saving"] { color: var(--blue); }
-  .save-status[data-state="error"] { color: var(--red); }
   [hidden] { display: none !important; }

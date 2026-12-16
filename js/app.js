@@ -5,31 +5,17 @@ function showStorageError(error) {
   const banner = document.getElementById("storageError");
   banner.hidden = false;
   banner.textContent = `Local database error: ${error instanceof Error ? error.message : String(error)}. Your data may not have been saved.`;
-  const status = document.getElementById("saveStatus");
-  status.dataset.state = "error";
-  status.textContent = "Save failed";
 }
 
 window.addEventListener("app-storage-error", event => showStorageError(event.detail));
-window.addEventListener("app-storage-pending", () => {
-  const status = document.getElementById("saveStatus");
-  status.dataset.state = "saving";
-  status.textContent = "Saving…";
-});
 window.addEventListener("app-storage-saved", () => {
   document.getElementById("storageError").hidden = true;
-  const status = document.getElementById("saveStatus");
-  status.dataset.state = "saved";
-  status.textContent = "Saved locally";
 });
 
 function showRestoreError(error) {
   const banner = document.getElementById("storageError");
   banner.hidden = false;
   banner.textContent = `Could not restore backup: ${error instanceof Error ? error.message : String(error)}`;
-  const status = document.getElementById("saveStatus");
-  status.dataset.state = "error";
-  status.textContent = "Restore failed";
 }
 
 function showImportError(error) {
