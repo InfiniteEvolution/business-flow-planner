@@ -4,6 +4,11 @@ import { CURRENCY_META, CURRENCY_ORDER, fromDisplay as convertFromDisplay, toDis
 
 export { CURRENCY_META, CURRENCY_ORDER };
 
+const currentDate = new Date();
+const CURRENT_MONTH_LABEL = currentDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+const CURRENT_MONTH_NAME = currentDate.toLocaleString('en-US', { month: 'long' });
+const CURRENT_YEAR_LABEL = String(currentDate.getFullYear());
+
 export function mult() { return state.period === 'annual' ? 12 : 1; }
 export function toDisplay(usdValue) { return convertToDisplay(usdValue, state.currency); }
 export function fromDisplay(displayValue) { return convertFromDisplay(displayValue, state.currency); }
@@ -398,14 +403,25 @@ export function renderAll() {
     currencyButton.textContent = currency.label;
     currencyButton.title = `Currency: ${currency.name} — click to switch to ${nextCurrency.label}`;
     currencyButton.setAttribute('aria-label', `Current currency ${currency.name}. Click to switch to ${nextCurrency.name}`);
-    document.getElementById('btnPeriodMonthly').classList.toggle('active', state.period === 'monthly');
-    document.getElementById('btnPeriodAnnual').classList.toggle('active', state.period === 'annual');
+    const btnMonthly = document.getElementById('btnPeriodMonthly');
+    const btnAnnual = document.getElementById('btnPeriodAnnual');
+    btnMonthly.textContent = CURRENT_MONTH_LABEL;
+    btnAnnual.textContent = CURRENT_YEAR_LABEL;
+    const isAnnual = state.period === 'annual';
+    btnMonthly.classList.toggle('active', !isAnnual);
+    btnAnnual.classList.toggle('active', isAnnual);
+    btnMonthly.setAttribute('aria-label', `Monthly view for ${CURRENT_MONTH_NAME}`);
+    btnAnnual.setAttribute('aria-label', `Annualized view for ${CURRENT_YEAR_LABEL} (12 times the monthly run rate)`);
+    btnMonthly.setAttribute('aria-pressed', String(!isAnnual));
+    btnAnnual.setAttribute('aria-pressed', String(isAnnual));
+    btnMonthly.title = `Monthly run rate for ${CURRENT_MONTH_NAME}`;
+    btnAnnual.title = `Annualized run rate for ${CURRENT_YEAR_LABEL}`;
     const privBtn = document.getElementById('btnPrivacy');
     privBtn.classList.toggle('active-toggle', state.privacyMode);
     privBtn.innerHTML = state.privacyMode ? ICON_EYE_OFF : ICON_EYE;
     privBtn.title = state.privacyMode ? 'Role Mode On — Click to Show Names' : 'Enable Role Mode (Hide Personal Names)';
     privBtn.setAttribute('aria-label', privBtn.title);
-    document.querySelectorAll('.period-label').forEach(el => el.textContent = state.period === 'annual' ? 'Annual' : 'Monthly');
+    document.querySelectorAll('.period-label').forEach(el => el.textContent = state.period === 'annual' ? CURRENT_YEAR_LABEL : CURRENT_MONTH_LABEL);
 
     const t = computeModel(state);
     renderKPIs(t);
