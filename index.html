@@ -25,21 +25,6 @@
         <button type="button" id="btnPeriodAnnual" title="Annualized run rate" aria-label="Annualized view">Annual</button>
       </div>
       <button type="button" class="btn btn-currency" id="btnCurrency" title="Switch display currency" aria-label="Switch display currency">USD</button>
-      <button class="btn btn-primary btn-add-role" id="btnAddEmp" aria-label="Add role" title="Add role">
-        <svg class="add-role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
-        <span class="add-role-label">Add Role</span>
-      </button>
-      <button type="button" class="btn btn-pdf" id="btnPrint" title="Print or save as PDF" aria-label="Print or save as PDF">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="12" y1="18" x2="12" y2="12"/>
-          <polyline points="9 15 12 18 15 15"/>
-        </svg>
-        <span>PDF</span>
-      </button>
       <div class="menu-wrap">
         <button type="button" class="btn btn-icon btn-overflow" id="btnMenu" title="More options" aria-label="More options" aria-controls="moreMenu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -56,6 +41,19 @@
           <button type="button" class="popover-item danger" id="btnReset">Reset Demo Data</button>
         </div>
       </div>
+      <button type="button" class="btn btn-icon" id="btnPrint" title="Export / Save PDF" aria-label="Export / Save PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+      </button>
+      <button class="btn btn-primary btn-add-role" id="btnAddEmp" aria-label="Add role" title="Add role">
+        <svg class="add-role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span class="add-role-label">Add Role</span>
+      </button>
       <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
       <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
     </div>

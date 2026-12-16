@@ -132,9 +132,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; }
   .brand-icon {
     width: 34px;
     height: 34px;
@@ -155,8 +155,8 @@
   }
   .brand-icon:active { transform: scale(0.95); }
   .brand-icon svg { width: 20px; height: 20px; display: block; }
-  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; position: relative; }
 
   /* Pill Controls */
   .btn {
@@ -201,8 +201,6 @@
     border-radius: 999px;
   }
   .btn-icon svg { width: 16px; height: 16px; display: block; }
-  .btn-pdf { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; }
-  .btn-pdf svg { width: 15px; height: 15px; display: block; flex-shrink: 0; }
   .btn-overflow { color: var(--muted); }
   .btn-overflow:hover { color: var(--text); }
   .btn-currency { min-width: 72px; justify-content: center; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
@@ -700,10 +698,14 @@
     .emp-node { width: 100%; }
   }
   @media (max-width: 600px) {
-    .topbar { padding: 10px 14px; }
-    .topbar-inner { gap: 8px; }
-    .actions { width: 100%; gap: 6px; }
-    .actions .btn, .actions select { font-size: 12px; padding: 6px 10px; }
+    .topbar { padding: 8px 12px; }
+    .topbar-inner { gap: 8px; flex-wrap: nowrap; }
+    .brand { gap: 6px; }
+    .brand h1 { font-size: 14px; }
+    .actions { width: auto; gap: 5px; flex-wrap: nowrap; }
+    .actions .btn, .actions select { font-size: 11.5px; padding: 5px 9px; }
+    .segmented button { padding: 4px 8px; font-size: 11.5px; }
+    .btn-currency { min-width: 46px; padding: 5px 8px; }
     .actions .btn-icon { padding: 0; }
     .btn-add-role {
       display: inline-grid;
@@ -728,6 +730,11 @@
     .form-grid { grid-template-columns: 1fr; }
     .modal { padding: 16px; border-radius: 20px; }
     .toast { left: 16px; right: 16px; bottom: 14px; text-align: center; }
+  }
+  @media (max-width: 400px) {
+    .topbar-inner { flex-wrap: wrap; }
+    .brand { flex: 0 0 100%; }
+    .actions { width: 100%; justify-content: space-between; }
   }
   @media print {
     body { background: #fff !important; }

@@ -116,8 +116,8 @@ function bindEvents() {
     moreMenu.classList.remove('open');
     menuButton.setAttribute('aria-expanded', 'false');
   }
-  menuButton.addEventListener('click', e => {
-    e.stopPropagation();
+  menuButton.addEventListener('click', event => {
+    event.stopPropagation();
     const isOpen = !moreMenu.classList.contains('open');
     moreMenu.classList.toggle('open', isOpen);
     menuButton.setAttribute('aria-expanded', String(isOpen));
