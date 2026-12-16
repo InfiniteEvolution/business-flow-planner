@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Business Flow — Executive P&amp;L &amp; Org Planner</title>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -66,32 +66,49 @@
   <!-- 3 Executive KPIs (Gross Profit, OPEX & Overhead, EBITDA & Cash Runway) -->
   <section class="kpi-grid" id="kpiGrid"></section>
 
-  <!-- 3 Centered Pill Tabs -->
+  <!-- Primary section navigation -->
   <div class="tabs-wrap">
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="architecture">Flow &amp; Org</button>
-      <button class="tab-btn" data-tab="funds">Cash &amp; Margins</button>
-      <button class="tab-btn" data-tab="decisions">Scenarios &amp; Team</button>
+    <nav class="tabs" role="tablist" aria-label="Planner sections" aria-orientation="horizontal">
+      <button type="button" class="tab-btn active" id="nav-architecture" role="tab" aria-selected="true" aria-controls="tab-architecture" tabindex="0" data-tab="architecture">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="8.5" y="16" width="7" height="5" rx="1"/>
+          <path d="M6.5 8v4h11V8M12 12v4"/>
+        </svg>
+        <span>Flow &amp; Org</span>
+      </button>
+      <button type="button" class="tab-btn" id="nav-funds" role="tab" aria-selected="false" aria-controls="tab-funds" tabindex="-1" data-tab="funds">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 20h18M5 17v-5h4v5M11 17V5h4v12M17 17V9h4v8"/>
+        </svg>
+        <span>Cash &amp; Margins</span>
+      </button>
+      <button type="button" class="tab-btn" id="nav-decisions" role="tab" aria-selected="false" aria-controls="tab-decisions" tabindex="-1" data-tab="decisions">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="8" r="3"/>
+          <path d="M3 20v-1a6 6 0 0 1 12 0v1H3ZM17 5.2a3 3 0 0 1 0 5.6M18 14a5 5 0 0 1 3 4.5v1h-3"/>
+        </svg>
+        <span>Scenarios &amp; Team</span>
+      </button>
     </nav>
   </div>
 
   <!-- TAB 1: FLOW & ORG -->
-  <section class="panel active" id="tab-architecture">
+  <section class="panel active" id="tab-architecture" role="tabpanel" aria-labelledby="nav-architecture" tabindex="0" aria-hidden="false">
     <div class="card">
-      <div class="card-header">
-        <div class="card-title">Gross Profit &amp; Cash Flow (<span class="period-label">Monthly</span>)</div>
+      <header class="card-header">
+        <h2 class="card-title">Gross Profit &amp; Cash Flow (<span class="period-label">Monthly</span>)</h2>
         <button class="btn btn-sm" id="btnGoFunds">Edit Streams &amp; Cash</button>
-      </div>
+      </header>
       <div class="flow-strip" id="moneyFlowStrip"></div>
     </div>
 
     <div class="card">
-      <div class="card-header">
+      <header class="card-header">
         <div>
-          <div class="card-title">CEO to Ground Staff Architecture</div>
+          <h2 class="card-title">CEO to Ground Staff Architecture</h2>
           <div class="card-sub">Pod-level Gross Profit rollups · Click any seat to edit margin, cost, ramp, or scenario</div>
         </div>
-        <div class="card-header-trailing">
+        <div class="card-heading-actions">
           <div class="legend">
             <span class="legend-item"><span class="dot" style="background:#34c759"></span>Above Target</span>
             <span class="legend-item"><span class="dot" style="background:#ff9500"></span>Below Target</span>
@@ -99,9 +116,14 @@
             <span class="legend-item"><span class="dot" style="background:#aeaeb2"></span>Cost Center</span>
             <span class="legend-item"><span class="dot" style="background:#007aff"></span>Planned Hire</span>
           </div>
-          <button type="button" class="btn btn-icon" id="btnPrivacy" title="Enable Role Mode (Hide Personal Names)" aria-label="Toggle Role Mode"></button>
+          <button type="button" class="btn btn-icon" id="btnPrivacy" title="Enable Role Mode (Hide Personal Names)" aria-label="Enable Role Mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
         </div>
-      </div>
+      </header>
       <div class="org-scroll">
         <div class="tree-root" id="orgTree"></div>
       </div>
@@ -109,14 +131,14 @@
   </section>
 
   <!-- TAB 2: CASH & MARGINS -->
-  <section class="panel" id="tab-funds">
+  <section class="panel" id="tab-funds" role="tabpanel" aria-labelledby="nav-funds" tabindex="0" aria-hidden="true">
     <div class="card">
-      <div class="card-header">
+      <header class="card-header">
         <div>
-          <div class="card-title">6-Month Cash Runway &amp; Ramp Impact</div>
+          <h2 class="card-title">6-Month Cash Runway &amp; Ramp Impact</h2>
           <div class="card-sub">Models hire ramp-up curves and exit notice/severance cash dips against your Treasury balance</div>
         </div>
-      </div>
+      </header>
       <div class="treasury-bar">
         <label class="treasury-field">
           <span>Cash on Hand (<span id="cashCurrencyCode">USD</span>)</span>
@@ -129,70 +151,70 @@
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-header">
-          <div class="card-title text-green">Revenue Channels (Funds In)</div>
+        <header class="card-header">
+          <h2 class="card-title text-green">Revenue Channels (Funds In)</h2>
           <button class="btn btn-sm btn-green" id="btnAddInflow">+ Channel</button>
-        </div>
+        </header>
         <div id="inflowList"></div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div class="card-title text-red">Operating Expenses (Funds Out)</div>
+        <header class="card-header">
+          <h2 class="card-title text-red">Operating Expenses (Funds Out)</h2>
           <button class="btn btn-sm btn-red" id="btnAddOutflow">+ Expense</button>
-        </div>
+        </header>
         <div id="outflowList"></div>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-header">
-          <div class="card-title text-green">Strong Gross Profit Contributors</div>
+        <header class="card-header">
+          <h2 class="card-title text-green">Strong Gross Profit Contributors</h2>
           <span class="badge badge-green" id="profitCountBadge">0</span>
-        </div>
+        </header>
         <div id="profitMakersList"></div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div class="card-title text-amber">Below Target &amp; Support Overhead</div>
+        <header class="card-header">
+          <h2 class="card-title text-amber">Below Target &amp; Support Overhead</h2>
           <span class="badge badge-slate" id="overheadBadge">Overhead: 0%</span>
-        </div>
+        </header>
         <div id="lowMakersList"></div>
       </div>
     </div>
   </section>
 
   <!-- TAB 3: SCENARIOS & TEAM -->
-  <section class="panel" id="tab-decisions">
+  <section class="panel" id="tab-decisions" role="tabpanel" aria-labelledby="nav-decisions" tabindex="0" aria-hidden="true">
     <div class="grid-2">
       <div class="card">
-        <div class="card-header">
+        <header class="card-header">
           <div>
-            <div class="card-title text-blue">Planned New Hires (Requisitions)</div>
+            <h2 class="card-title text-blue">Planned New Hires (Requisitions)</h2>
             <div class="card-sub">Includes ramp-up period before full Gross Profit</div>
           </div>
           <button class="btn btn-sm btn-primary" id="btnAddHire">+ Plan Hire</button>
-        </div>
+        </header>
         <div id="hireList"></div>
       </div>
 
       <div class="card">
-        <div class="card-header">
+        <header class="card-header">
           <div>
-            <div class="card-title text-red">Role Reduction / Exit Scenarios</div>
+            <h2 class="card-title text-red">Role Reduction / Exit Scenarios</h2>
             <div class="card-sub">Includes notice &amp; severance cash cost before run-rate savings</div>
           </div>
           <span class="badge badge-red" id="layoffImpactBadge">Saves: 0</span>
-        </div>
+        </header>
         <div id="layoffList"></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-header">
-        <div class="card-title">Workforce Ledger (<span class="period-label">Monthly</span>)</div>
+      <header class="card-header">
+        <h2 class="card-title">Workforce Ledger (<span class="period-label">Monthly</span>)</h2>
         <div class="filter-bar">
           <input type="text" id="searchInput" placeholder="Search role or dept..." style="width:170px;">
           <select id="statusFilter">
@@ -204,7 +226,7 @@
             <option value="support">Cost Centers</option>
           </select>
         </div>
-      </div>
+      </header>
       <div class="table-wrap">
         <table>
           <thead>
@@ -229,10 +251,10 @@
 <!-- Employee Modal -->
 <div class="modal-backdrop" id="empModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-header">
+    <header class="modal-header">
       <h2 id="modalTitle" style="font-size:15.5px;font-weight:700;">Edit Role</h2>
       <button class="btn btn-sm" id="btnCloseModal">✕</button>
-    </div>
+    </header>
     <form id="empForm">
       <input type="hidden" id="fId">
       <div class="form-grid">
@@ -300,13 +322,13 @@
           <textarea id="fNotes" rows="2"></textarea>
         </div>
       </div>
-      <div class="modal-footer">
+      <footer class="modal-footer">
         <button type="button" class="btn btn-red" id="btnDeleteEmp" style="display:none;">Delete</button>
         <div style="display:flex;gap:8px;margin-left:auto;">
           <button type="button" class="btn" id="btnCancelModal">Cancel</button>
           <button type="submit" class="btn btn-primary">Save</button>
         </div>
-      </div>
+      </footer>
     </form>
   </div>
 </div>
@@ -314,10 +336,10 @@
 <!-- Stream Modal -->
 <div class="modal-backdrop" id="streamModal">
   <div class="modal" role="dialog" aria-modal="true" style="max-width:380px;">
-    <div class="modal-header">
+    <header class="modal-header">
       <h2 id="streamModalTitle" style="font-size:15.5px;font-weight:700;">Add Line Item</h2>
       <button class="btn btn-sm" id="btnCloseStreamModal">✕</button>
-    </div>
+    </header>
     <form id="streamForm">
       <input type="hidden" id="sType">
       <div class="form-group">
@@ -332,12 +354,12 @@
         <label for="sMargin">Gross Margin %</label>
         <input type="number" id="sMargin" min="0" max="100" step="1" value="75">
       </div>
-      <div class="modal-footer">
+      <footer class="modal-footer">
         <div style="display:flex;gap:8px;margin-left:auto;">
           <button type="button" class="btn" id="btnCancelStream">Cancel</button>
           <button type="submit" class="btn btn-primary">Add</button>
         </div>
-      </div>
+      </footer>
     </form>
   </div>
 </div>

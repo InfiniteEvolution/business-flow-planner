@@ -85,8 +85,28 @@ function bindEvents() {
   }
 
   // Events
-  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-  document.getElementById('btnGoFunds').addEventListener('click', () => switchTab('funds'));
+  const tabButtons = [...document.querySelectorAll('.tab-btn')];
+  tabButtons.forEach((button, index) => {
+    button.addEventListener('click', () => switchTab(button.dataset.tab));
+    button.addEventListener('keydown', event => {
+      const direction = getComputedStyle(document.documentElement).direction === 'rtl' ? -1 : 1;
+      let nextIndex;
+      if (event.key === 'ArrowRight') nextIndex = index + direction;
+      else if (event.key === 'ArrowLeft') nextIndex = index - direction;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabButtons.length - 1;
+      else return;
+
+      event.preventDefault();
+      const nextButton = tabButtons[(nextIndex + tabButtons.length) % tabButtons.length];
+      switchTab(nextButton.dataset.tab);
+      nextButton.focus();
+    });
+  });
+  document.getElementById('btnGoFunds').addEventListener('click', () => {
+    switchTab('funds');
+    document.getElementById('nav-funds').focus();
+  });
   document.getElementById('btnPeriodMonthly').addEventListener('click', () => { state.period = 'monthly'; saveState(); renderAll(); });
   document.getElementById('btnPeriodAnnual').addEventListener('click', () => { state.period = 'annual'; saveState(); renderAll(); });
   document.getElementById('btnCurrency').addEventListener('click', () => {
@@ -123,6 +143,12 @@ function bindEvents() {
     menuButton.setAttribute('aria-expanded', String(isOpen));
   });
   document.addEventListener('click', closeMoreMenu);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && moreMenu.classList.contains('open')) {
+      closeMoreMenu();
+      menuButton.focus();
+    }
+  });
 
   document.getElementById('btnAddEmp').addEventListener('click', () => openEmpModal(null, 'active'));
   document.getElementById('btnAddHire').addEventListener('click', () => openEmpModal(null, 'hire'));

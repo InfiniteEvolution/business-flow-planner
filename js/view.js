@@ -378,8 +378,17 @@ export function openStreamModal(type) {
   }
 export function closeStreamModal() { document.getElementById('streamModal').classList.remove('open'); }
 export function switchTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    document.querySelectorAll('.tab-btn').forEach(button => {
+      const selected = button.dataset.tab === name;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    document.querySelectorAll('.panel').forEach(panel => {
+      const selected = panel.id === `tab-${name}`;
+      panel.classList.toggle('active', selected);
+      panel.setAttribute('aria-hidden', String(!selected));
+    });
   }
 
 
