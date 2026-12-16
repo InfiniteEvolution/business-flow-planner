@@ -25,22 +25,6 @@
         <button type="button" id="btnPeriodAnnual" title="Annualized run rate" aria-label="Annualized view">Annual</button>
       </div>
       <button type="button" class="btn btn-currency" id="btnCurrency" title="Switch display currency" aria-label="Switch display currency">USD</button>
-      <div class="menu-wrap">
-        <button type="button" class="btn btn-icon btn-overflow" id="btnMenu" title="More options" aria-label="More options" aria-controls="moreMenu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="5" cy="12" r="1.8"/>
-            <circle cx="12" cy="12" r="1.8"/>
-            <circle cx="19" cy="12" r="1.8"/>
-          </svg>
-        </button>
-        <div class="popover-menu" id="moreMenu">
-          <button type="button" class="popover-item" id="btnImportCsv">Import CSV…</button>
-          <button type="button" class="popover-item" id="btnExportCsv">Export CSV</button>
-          <button type="button" class="popover-item" id="btnExportBackup">Download JSON Backup</button>
-          <button type="button" class="popover-item" id="btnImportBackup">Restore JSON Backup</button>
-          <button type="button" class="popover-item danger" id="btnReset">Reset Demo Data</button>
-        </div>
-      </div>
       <button type="button" class="btn btn-icon" id="btnPrint" title="Export / Save PDF" aria-label="Export / Save PDF">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
@@ -54,8 +38,6 @@
         </svg>
         <span class="add-role-label">Add Role</span>
       </button>
-      <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
-      <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
     </div>
   </div>
 </header>
@@ -244,6 +226,24 @@
           </thead>
           <tbody id="empTableBody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <header class="card-header">
+        <div>
+          <h2 class="card-title">Plan data &amp; backups</h2>
+          <div class="card-sub">Import, export, or restore this browser’s local plan. Data is never uploaded.</div>
+        </div>
+      </header>
+      <div class="data-tools-actions">
+        <button type="button" class="btn" id="btnImportCsv">Import CSV</button>
+        <button type="button" class="btn" id="btnExportCsv">Export workforce CSV</button>
+        <button type="button" class="btn" id="btnExportBackup">Download JSON backup</button>
+        <button type="button" class="btn" id="btnImportBackup">Restore JSON backup</button>
+        <button type="button" class="btn btn-red" id="btnReset">Reset demo data</button>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+        <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
       </div>
     </div>
   </section>

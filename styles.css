@@ -262,47 +262,7 @@
   .btn-add-role { gap: 6px; }
   .btn-add-role svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
   .btn-add-role .add-role-icon { display: none; }
-  .btn-overflow { color: var(--muted); }
   .btn-currency { min-width: 72px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-
-  /* Liquid Glass Popover Menu (HIG Pull-Down Menu) */
-  .menu-wrap { position: relative; }
-  .popover-menu {
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--sp-2));
-    min-width: 192px;
-    background: var(--popover-bg);
-    backdrop-filter: blur(32px) saturate(190%);
-    -webkit-backdrop-filter: blur(32px) saturate(190%);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-inner);
-    padding: var(--sp-1);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2), var(--highlight);
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-    z-index: 50;
-  }
-  .popover-menu.open { display: flex; }
-  .popover-item {
-    border: none;
-    background: transparent;
-    color: var(--text);
-    text-align: left;
-    min-height: 36px;
-    padding: var(--sp-2) var(--sp-3);
-    border-radius: var(--radius-control);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.12s, color 0.12s;
-  }
-  .popover-item:hover { background: var(--brand-soft); color: var(--brand); }
-  .popover-item.danger { color: var(--red); }
-  .popover-item.danger:hover { background: var(--red-bg); color: var(--red); }
 
   /* HIG Segmented Control (Aligned to --ctrl-h) */
   .segmented {
@@ -484,6 +444,7 @@
   .card-sub { font-size: 12px; line-height: 16px; color: var(--muted); }
   .period-label { color: var(--text); font-weight: 600; white-space: nowrap; }
   .card-header-trailing, .card-heading-actions { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; margin-left: auto; }
+  .data-tools-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
   /* HIG Capsule Badges (11px Caption 2 floor) */
   .badge {
@@ -779,7 +740,6 @@
   /* Apple HIG Accessibility: Touch Target Floor (44x44pt on coarse pointers) */
   @media (pointer: coarse) {
     :root { --ctrl-h: 44px; }
-    .popover-item { min-height: 44px; display: flex; align-items: center; }
     .btn-sm { min-height: 36px; }
     select, input[type="text"], input[type="number"], textarea { font-size: 16px; }
   }
@@ -891,6 +851,8 @@
       border-radius: 20px;
     }
     .kpi-val { font-size: 26px; line-height: 32px; }
+    .data-tools-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .data-tools-actions .btn { min-height: 44px; white-space: normal; }
 
     /* Apple HIG Floating Liquid Glass Bottom Tab Bar (Thumb-Zone Navigation) */
     .tabs-wrap {

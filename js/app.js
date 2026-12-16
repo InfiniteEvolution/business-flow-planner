@@ -142,37 +142,17 @@ function bindEvents() {
     toast(state.privacyMode ? 'Role Mode on — personal names hidden' : 'Names visible');
   });
 
-  const moreMenu = document.getElementById('moreMenu');
-  const menuButton = document.getElementById('btnMenu');
-  function closeMoreMenu() {
-    moreMenu.classList.remove('open');
-    menuButton.setAttribute('aria-expanded', 'false');
-  }
-  menuButton.addEventListener('click', event => {
-    event.stopPropagation();
-    const isOpen = !moreMenu.classList.contains('open');
-    moreMenu.classList.toggle('open', isOpen);
-    menuButton.setAttribute('aria-expanded', String(isOpen));
-  });
-  document.addEventListener('click', closeMoreMenu);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && moreMenu.classList.contains('open')) {
-      closeMoreMenu();
-      menuButton.focus();
-    }
-  });
-
   document.getElementById('btnAddEmp').addEventListener('click', () => openEmpModal(null, 'active'));
   document.getElementById('btnAddHire').addEventListener('click', () => openEmpModal(null, 'hire'));
   document.getElementById('btnAddInflow').addEventListener('click', () => openStreamModal('inflow'));
   document.getElementById('btnAddOutflow').addEventListener('click', () => openStreamModal('outflow'));
-  document.getElementById('btnPrint').addEventListener('click', () => { closeMoreMenu(); window.print(); });
+  document.getElementById('btnPrint').addEventListener('click', () => { window.print(); });
   document.getElementById('btnExportForecast').addEventListener('click', () => {
     const filename = `business-flow-cash-forecast-${new Date().toISOString().slice(0, 10)}.csv`;
     downloadBlob(new Blob([buildCashForecastCsv(state)], { type: 'text/csv;charset=utf-8;' }), filename);
     toast('Exported six-month cash forecast');
   });
-  document.getElementById('btnImportCsv').addEventListener('click', () => { closeMoreMenu(); document.getElementById('csvFileInput').click(); });
+  document.getElementById('btnImportCsv').addEventListener('click', () => { document.getElementById('csvFileInput').click(); });
   document.getElementById('csvFileInput').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -286,7 +266,6 @@ function bindEvents() {
   });
 
   document.getElementById('btnExportCsv').addEventListener('click', () => {
-    closeMoreMenu();
     const header = ['Name', 'Role', 'Tier', 'Dept', 'Center', 'Status', `Monthly Revenue (${state.currency})`, 'Gross Margin %', `Monthly Cost (${state.currency})`, 'Ramp Months', 'Severance Months'];
     const lines = [header.join(',')];
     state.employees.forEach(e => {
@@ -298,7 +277,6 @@ function bindEvents() {
   });
 
   document.getElementById('btnExportBackup').addEventListener('click', () => {
-    closeMoreMenu();
     const backup = {
       format: "business-flow-backup",
       version: 1,
@@ -311,7 +289,6 @@ function bindEvents() {
   });
 
   document.getElementById('btnImportBackup').addEventListener('click', () => {
-    closeMoreMenu();
     document.getElementById('backupFileInput').click();
   });
   document.getElementById('backupFileInput').addEventListener('change', async event => {
@@ -339,7 +316,6 @@ function bindEvents() {
   });
 
   document.getElementById('btnReset').addEventListener('click', () => {
-    closeMoreMenu();
     if (!window.confirm("Reset all local data to the fictional demo?")) return;
     resetState()
       .then(() => { renderAll(); toast('Reset demo data'); })
